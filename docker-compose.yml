@@ -11,6 +11,7 @@ services:
       DB_PASSWORD: secret
       DB_DATABASE: db_manajemen_armada
       DB_PORT: 5432
+      MQTT_BROKER: tcp://mosquitto:1883
     depends_on:
       - postgres
       - mosquitto
