@@ -48,6 +48,13 @@ func main() {
 			return
 		}
 
+		log.Printf("Publishing: %s at (%f, %f) on %d",
+			msg.VehicleID,
+			msg.Latitude,
+			msg.Longitude,
+			msg.Timestamp,
+		)
+
 		token := client.Publish(topic, 1, false, payload)
 		if token.Wait() && token.Error() != nil {
 			log.Printf("Failed to publish: %v", token.Error())

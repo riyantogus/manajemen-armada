@@ -4,13 +4,13 @@ import (
 	"log"
 	"manajemen-armada/internal/database"
 	"manajemen-armada/internal/handlers"
+	internalMQTT "manajemen-armada/internal/mqtt"
+	"manajemen-armada/internal/rabbitmq"
 	"manajemen-armada/internal/repositories"
 	"manajemen-armada/internal/services"
-
-	internalMQTT "manajemen-armada/internal/mqtt"
+	"os"
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
-
 	"github.com/gin-gonic/gin"
 )
 
@@ -23,6 +23,16 @@ func main() {
 	service := services.NewLocationService(repo)
 	handler := handlers.NewLocationHandler(service)
 
+	// Setup RabbitMQ publisher
+	rabbitMQURL := os.Getenv("RABBITMQ_URL")
+	rabbitPublisher, err := rabbitmq.NewPublisher(rabbitMQURL)
+	if err != nil {
+		log.Fatal("Failed to connect to RabbitMQ: ", err)
+	}
+	defer rabbitPublisher.Close()
+
+	log.Println("RabbitMQ publisher connected successfully")
+
 	// MQTT client
 	opts := internalMQTT.NewClientOptions("location-subscriber")
 	client := mqtt.NewClient(opts)
@@ -31,7 +41,7 @@ func main() {
 	}
 
 	// MQTT subscriber
-	subscriber := internalMQTT.NewSubcriber(client, service)
+	subscriber := internalMQTT.NewSubscriber(client, service, rabbitPublisher)
 	subscriber.StartSubscriber()
 	defer subscriber.StopSubscriber()
 

@@ -12,9 +12,11 @@ services:
       DB_DATABASE: db_manajemen_armada
       DB_PORT: 5432
       MQTT_BROKER: tcp://mosquitto:1883
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
     depends_on:
       - postgres
       - mosquitto
+      - rabbitmq
     networks:
       - armada-network
 
@@ -36,6 +38,14 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - armada-network
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
     networks:
       - armada-network
 
